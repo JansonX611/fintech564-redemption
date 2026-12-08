@@ -7,6 +7,10 @@
   const dealerA = "0x1Fbb8E9ddF7F3B416E71BD5f48b93dC356E51c7a";
   const dealerB = "0x6ec1ab4F6e17395D881e51Bb75BeB7f1C927c9c5";
   const custodian = "0x91B35e863F7cCEdC14866a1B8Be788Ec46ADa86C";
+  const delegationManager = "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3";
+  const delegationInterface = new ethers.Interface([
+    "function redeemDelegations(bytes[] permissionContexts,bytes32[] modes,bytes[] executionData)",
+  ]);
   const ruleHash = "0x3e2637c6c33bb417999228573ac914d168fbe987cff420be7c20a5ecd5bb5e75";
   const sampleQuote = "0xca6f994f4f0f0cfe5014d2e4fb0f87a5447f9a6dcdac85ace158136b96607648";
   const samplePayable = "0x272b59048c9e5a4f55a3f9e47c7615031aa85d6c461d9b5148f27a688b9f39f4";
@@ -41,7 +45,23 @@
     if (!condition) throw new Error(message);
   }
   function sameAddress(value, expected) {
-    return typeof value === "string" && value.toLowerCase() === expected.toLowerCase();
+    return typeof value === "string" && typeof expected === "string" && value.toLowerCase() === expected.toLowerCase();
+  }
+  function verifierCalldata(tx) {
+    if (sameAddress(tx.to, address)) return tx.input;
+    assertEvidence(sameAddress(tx.to, delegationManager),
+      "The platform transaction targets neither the verifier nor its supported MetaMask delegation manager.");
+    const envelope = delegationInterface.parseTransaction({ data: tx.input });
+    assertEvidence(envelope?.name === "redeemDelegations", "The delegation manager transaction does not redeem a delegation.");
+    const [contexts, modes, executions] = envelope.args;
+    assertEvidence(contexts.length === 1 && modes.length === 1 && executions.length === 1 && modes[0] === ethers.ZeroHash,
+      "The delegation manager transaction must contain one standard single-call execution.");
+    // Single-call execution data packs the 20-byte destination, 32-byte ETH value, then the verifier calldata.
+    const execution = executions[0];
+    assertEvidence(ethers.dataLength(execution) >= 56 && sameAddress(ethers.dataSlice(execution, 0, 20), address) &&
+      ethers.dataSlice(execution, 20, 52) === ethers.ZeroHash,
+      "The delegated call must target the published verifier with zero ETH value.");
+    return ethers.dataSlice(execution, 52);
   }
   class RpcUnavailable extends Error {}
   async function rpc(url, method, params, signal) {
@@ -60,10 +80,10 @@
     if (!receipt || !tx) throw new RpcUnavailable("A Sepolia transaction could not be found or is still pending. Check the hash and try again.");
     assertEvidence(receipt.status === "0x1" && receipt.transactionHash?.toLowerCase() === hash &&
       tx.hash?.toLowerCase() === hash && tx.blockHash === receipt.blockHash &&
-      sameAddress(receipt.to, address) && sameAddress(tx.to, address) &&
+      sameAddress(receipt.to, tx.to) &&
       sameAddress(receipt.from, platform) && sameAddress(tx.from, platform),
       "This transaction is not a successful submission from the platform to the published contract.");
-    const call = iface.parseTransaction({ data: tx.input });
+    const call = iface.parseTransaction({ data: verifierCalldata(tx) });
     assertEvidence(call?.name === methodName, "This transaction calls the wrong verification method. Check the order of the two hashes.");
     const topic = iface.getEvent(eventName).topicHash;
     const logs = receipt.logs.filter(log => !log.removed && sameAddress(log.address, address) && log.topics[0] === topic);
