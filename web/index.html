@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Review dealer quotes, a fund's redemption payable and the Sepolia records that support them.">
+  <title>Redemption record | FINTECH 564</title>
+  <link rel="stylesheet" href="/investor.css">
+  <script src="/ethers.js" defer></script>
+  <script src="/verify.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to redemption record</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <div class="project"><strong>FINTECH 564</strong><span class="divider" aria-hidden="true"></span><span>Fund operations</span></div>
+      <a class="operator-link" href="/operator/">Operator workspace <span aria-hidden="true">&nearr;</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="intro">
+      <p class="eyebrow">Investor view</p>
+      <h1>Redemption record</h1>
+      <p>Trace the price of a fund redemption from the dealers&rsquo; quotes to the amount payable.</p>
+    </div>
+
+    <div class="dashboard">
+      <article id="result" class="report" aria-label="Redemption batch and verification results">
+        <header class="report-heading">
+          <div>
+            <h2 id="result-batch">Redemption batch 001</h2>
+            <p id="result-stage">Payable verified in the published record</p>
+          </div>
+          <span class="record-tag" id="evidence-label">Published example</span>
+        </header>
+
+        <dl class="totals">
+          <div class="hero-total"><dt>Amount payable</dt><dd id="result-payable">$998,120.00</dd></div>
+          <div><dt>Redemption reference value</dt><dd id="result-reference">$1,000,000.00</dd></div>
+          <div><dt>Reference less payable</dt><dd id="result-spread">$1,880.00</dd></div>
+        </dl>
+
+        <div class="report-body">
+          <section class="evidence-section" aria-labelledby="selection-title">
+            <h3 id="selection-title">Dealer selection</h3>
+            <dl class="fact-list">
+              <div><dt>Dealer A net quote</dt><dd id="result-a">$998,120.00</dd></div>
+              <div><dt>Dealer B net quote</dt><dd id="result-b">$997,900.00</dd></div>
+              <div><dt>Selected dealer</dt><dd id="result-winner">Dealer A</dd></div>
+              <div><dt>Difference between quotes</dt><dd id="result-edge">$220.00</dd></div>
+            </dl>
+          </section>
+          <section class="evidence-section" aria-labelledby="basket-title">
+            <h3 id="basket-title">Sale basket</h3>
+            <dl class="fact-list">
+              <div><dt>Stock sold at reference prices</dt><dd id="result-stock">$780,000.00</dd></div>
+              <div><dt>Bonds sold at reference prices</dt><dd id="result-bond">$220,000.00</dd></div>
+              <div><dt>Stock weight after sale</dt><dd id="result-equity">58.00%</dd></div>
+              <div><dt>Permitted stock weight</dt><dd>58%&ndash;62%</dd></div>
+            </dl>
+          </section>
+        </div>
+        <div class="transaction-links" aria-label="Evidence on Sepolia Etherscan">
+          <a id="result-quote-link" href="https://sepolia.etherscan.io/tx/0xca6f994f4f0f0cfe5014d2e4fb0f87a5447f9a6dcdac85ace158136b96607648" target="_blank" rel="noopener noreferrer">Quote verification transaction <span aria-hidden="true">&nearr;</span></a>
+          <a id="result-payable-link" href="https://sepolia.etherscan.io/tx/0x272b59048c9e5a4f55a3f9e47c7615031aa85d6c461d9b5148f27a688b9f39f4" target="_blank" rel="noopener noreferrer">Payable verification transaction <span aria-hidden="true">&nearr;</span></a>
+        </div>
+      </article>
+
+      <aside class="lookup" aria-labelledby="lookup-title">
+        <h2 id="lookup-title">Check a batch</h2>
+        <p>Use Sepolia transaction hashes or Etherscan links to check a batch against the contract. No wallet connection is required.</p>
+        <form id="verify-form">
+          <label for="quote-hash">Quote verification transaction</label>
+          <input type="text" id="quote-hash" required autocomplete="off" spellcheck="false" autocapitalize="none" value="0xca6f994f4f0f0cfe5014d2e4fb0f87a5447f9a6dcdac85ace158136b96607648">
+          <label for="payable-hash">Payable verification transaction <span>(optional)</span></label>
+          <input type="text" id="payable-hash" autocomplete="off" spellcheck="false" autocapitalize="none" value="0x272b59048c9e5a4f55a3f9e47c7615031aa85d6c461d9b5148f27a688b9f39f4">
+          <button type="submit" id="verify">Verify on Sepolia</button>
+          <p id="verification-status" role="status" aria-live="polite" aria-atomic="true">Ready to check the published batch.</p>
+          <noscript><p class="no-script">Enable JavaScript to check other batches. The published example and its Etherscan links are available above.</p></noscript>
+        </form>
+      </aside>
+    </div>
+
+    <footer class="project-notes">
+      <div>
+        <h2>Settlement and payment</h2>
+        <p>This course demonstration uses simulated securities sales and custodian confirmations. The contract records the payable. A separate bank receipt would establish that dollars reached the investor.</p>
+      </div>
+      <details>
+        <summary>Contract and published evidence</summary>
+        <a href="https://sepolia.etherscan.io/address/0x0A95765FCd8Ad545950Bd7387164339C3ddb1087" target="_blank" rel="noopener noreferrer">RedemptionVerifier contract &nearr;</a>
+        <a href="https://sepolia.etherscan.io/tx/0xca6f994f4f0f0cfe5014d2e4fb0f87a5447f9a6dcdac85ace158136b96607648" target="_blank" rel="noopener noreferrer">Batch 001 quote transaction &nearr;</a>
+        <a href="https://sepolia.etherscan.io/tx/0x272b59048c9e5a4f55a3f9e47c7615031aa85d6c461d9b5148f27a688b9f39f4" target="_blank" rel="noopener noreferrer">Batch 001 payable transaction &nearr;</a>
+      </details>
+    </footer>
+  </main>
+</body>
+</html>

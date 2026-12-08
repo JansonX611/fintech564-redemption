@@ -1,0 +1,10 @@
+node_modules/
+.yarn/
+.npm-cache/
+artifacts/
+cache/
+coverage/
+dist/
+.vercel/
+.env
+.env.*

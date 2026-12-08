@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redemption verification | FINTECH 564</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ethers.js" defer></script>
+  <script src="/batches.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="course">FINTECH 564 <span>/</span> Sepolia testnet</p>
+        <h1>Redemption verification</h1>
+      </div>
+      <div class="wallet">
+        <span class="label">Active wallet</span>
+        <div class="wallet-controls">
+          <span id="account">Disconnected</span>
+          <button type="button" id="connect" aria-describedby="wallet-help">Connect MetaMask</button>
+        </div>
+        <p id="wallet-help">Connect the dealer, custodian or platform account for its action.</p>
+      </div>
+    </header>
+
+    <div class="batch-toolbar">
+      <div class="field picker">
+        <label for="batch-picker">Saved redemption batches</label>
+        <select id="batch-picker"></select>
+      </div>
+      <button type="button" id="new-batch" aria-controls="batch-form">New redemption</button>
+    </div>
+
+    <p id="message" role="status" aria-live="polite" aria-atomic="true" data-tone="info">Connect MetaMask to check the selected batch.</p>
+    <form id="batch-form" class="basket-form" aria-labelledby="form-heading" hidden>
+      <h2 id="form-heading">New redemption</h2>
+      <p class="description">Enter USD amounts from the same reference-price snapshot, using up to two decimal places. The basket is fixed once created.</p>
+      <div class="field">
+        <label for="batch-label">Batch name</label>
+        <input type="text" id="batch-label" autocomplete="off" placeholder="e.g. December redemption" required>
+      </div>
+      <fieldset>
+        <legend>Holdings before the sale</legend>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="stock-before">Stock holdings (USD)</label>
+            <input type="text" inputmode="decimal" id="stock-before" value="6000000" required>
+          </div>
+          <div class="field">
+            <label for="bond-before">Bond holdings (USD)</label>
+            <input type="text" inputmode="decimal" id="bond-before" value="4000000" required>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Sale basket</legend>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="stock-sold">Stock to sell (USD)</label>
+            <input type="text" inputmode="decimal" id="stock-sold" value="780000" required>
+          </div>
+          <div class="field">
+            <label for="bond-sold">Bonds to sell (USD)</label>
+            <input type="text" inputmode="decimal" id="bond-sold" value="220000" required>
+          </div>
+        </div>
+        <p class="field-help">The two sale amounts determine the redemption reference value. Remaining equity must be between 58% and 62%, inclusive.</p>
+      </fieldset>
+      <div class="form-actions">
+        <button type="button" id="cancel-batch">Cancel</button>
+        <button type="submit" id="create-batch" class="primary">Create batch</button>
+      </div>
+    </form>
+
+    <div class="layout">
+      <aside class="batch" aria-labelledby="batch-heading">
+        <p class="eyebrow">Simulated fund</p>
+        <h2 id="batch-heading">Selected redemption</h2>
+        <div class="reference">
+          <span class="label">Redemption reference value</span>
+          <strong id="reference-value">&mdash;</strong>
+        </div>
+        <dl class="facts">
+          <div><dt>Stock to sell</dt><dd id="stock-sold-value">&mdash;</dd></div>
+          <div><dt>Bonds to sell</dt><dd id="bond-sold-value">&mdash;</dd></div>
+          <div><dt>Equity after sale</dt><dd id="remaining-equity">&mdash;</dd></div>
+          <div><dt>Allowed equity range</dt><dd>58%&ndash;62%</dd></div>
+          <div><dt>Difference between quotes</dt><dd id="bid-difference">&mdash;</dd></div>
+          <div><dt>Reference less payable</dt><dd id="reference-spread">&mdash;</dd></div>
+        </dl>
+        <div class="onchain">
+          <span class="label">On-chain batch status</span>
+          <span id="stage">Awaiting connection</span>
+          <button type="button" id="refresh" class="text-button" disabled>Refresh status</button>
+        </div>
+        <details class="references">
+          <summary>Batch and contract identifiers</summary>
+          <p><span class="label">Batch ID</span><code id="batch-id">&mdash;</code></p>
+          <p><span class="label">Sepolia contract</span><a href="https://sepolia.etherscan.io/address/0x0A95765FCd8Ad545950Bd7387164339C3ddb1087" target="_blank" rel="noopener noreferrer">View on Etherscan &#8599;</a></p>
+        </details>
+      </aside>
+
+      <div class="workflow">
+        <section class="panel" aria-labelledby="quotes-heading">
+          <h2 id="quotes-heading">Dealer quotes</h2>
+          <p class="description" id="quote-help">Each dealer enters its net quote in USD and signs for this basket. Use up to two decimal places. The higher quote wins. DealerA wins a tie.</p>
+          <div class="action-row">
+            <div class="record">
+              <label class="record-label" for="quote-a">DealerA net quote (USD)</label>
+              <input type="text" inputmode="decimal" id="quote-a" aria-describedby="quote-help status-a" autocomplete="off" placeholder="0.00" disabled>
+              <span id="status-a" class="action-status">Awaiting signature</span>
+            </div>
+            <button type="button" id="sign-a" disabled>Sign DealerA quote</button>
+          </div>
+          <div class="action-row">
+            <div class="record">
+              <label class="record-label" for="quote-b">DealerB net quote (USD)</label>
+              <input type="text" inputmode="decimal" id="quote-b" aria-describedby="quote-help status-b" autocomplete="off" placeholder="0.00" disabled>
+              <span id="status-b" class="action-status">Awaiting signature</span>
+            </div>
+            <button type="button" id="sign-b" disabled>Sign DealerB quote</button>
+          </div>
+          <div class="submit-row">
+            <div>
+              <strong>Platform submission</strong>
+              <p>Submit both signed quotes in one Sepolia transaction.</p>
+              <a id="quote-tx" hidden target="_blank" rel="noopener noreferrer">View quote transaction &#8599;</a>
+            </div>
+            <button type="button" id="submit-quotes" class="primary" disabled>Submit quotes</button>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="payable-heading">
+          <h2 id="payable-heading">Custody and payable</h2>
+          <p class="description" id="custody-help">After full settlement, the custodian enters the net proceeds actually received in USD. They must match the selected quote.</p>
+          <div class="action-row">
+            <div class="record">
+              <label class="record-label" for="received-net">Custodian net proceeds received (USD)</label>
+              <input type="text" inputmode="decimal" id="received-net" aria-describedby="custody-help status-custody" autocomplete="off" placeholder="0.00" disabled>
+              <span id="status-custody" class="action-status">Awaiting quote selection</span>
+            </div>
+            <button type="button" id="sign-custody" disabled>Sign confirmation</button>
+          </div>
+          <div class="submit-row">
+            <div>
+              <strong>Platform submission</strong>
+              <p>Verify the single investor's payable on Sepolia. The bank records payment separately.</p>
+              <a id="payable-tx" hidden target="_blank" rel="noopener noreferrer">View payable transaction &#8599;</a>
+            </div>
+            <button type="button" id="submit-payable" class="primary" disabled>Verify payable</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+FINTECH564 redemption rules v1
+
+This demonstration covers one redeemer and one batch whose entire cash shortfall is met by selling stocks and bonds. Amounts are integer US dollar cents.
+The fund freezes one reference-price snapshot off chain. It uses that snapshot for the starting holdings, the sale basket and the redemption reference value. The reference value equals the reference value of the stocks and bonds sold.
+After the proposed sale, stock must represent 58% through 62% of the remaining portfolio, inclusive.
+Registered dealers A and B each sign a positive net quote on the same batch and rules. Both quotes must still be valid when submitted. The higher net quote wins. Dealer A wins a tie.
+The registered custodian signs the full settlement of the selected trade, including the execution-record digest and net proceeds. The confirmed proceeds must equal the selected quote.
+The full net proceeds are payable to the single redeemer. Any difference from the reference value is already reflected in that payable. The bank handles payment and its receipt off chain.
